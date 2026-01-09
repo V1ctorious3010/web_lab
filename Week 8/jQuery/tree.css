@@ -1,0 +1,13 @@
+html { font-size: 18px; }
+ul.tree { margin: 0; padding-left: 0; }
+ul.tree li { list-style: none; line-height: 1.6; }
+ul.tree li a { text-decoration: none; color: #222; }
+ul.tree li.has-children { margin-left: 0; }
+ul.tree li.no-child { margin-left: 20px; }
+ul.tree ul { margin-left: 18px; padding-left: 14px; border-left: 1px dashed #bbb; }
+
+ul.tree ul.hidden { display: none; }
+
+ul.tree img.toggle { cursor: pointer; vertical-align: middle; margin-right: 6px; }
+
+.tree [role="treeitem"]:focus-within > a { outline: 2px solid #2684ff; outline-offset: 2px; border-radius: 4px; }

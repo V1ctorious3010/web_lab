@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+	<meta charset="UTF-8">
+	<meta name="author" content="Do Duc Thang 23020158">
+	<title>Week 7</title>
+	<style>
+		html {
+			font-size: 18px;
+		}
+
+		table {
+			border-collapse: collapse;
+		}
+
+		td,
+		th {
+			padding: 6px;
+			border: solid 1px #000000;
+		}
+	</style>
+</head>
+
+<body>
+	<button id="btn1">Tải dữ liệu vào bảng sau</button>
+	<div id="div1">Nội dung này sẽ được thay thế.</div>
+	<script>
+		function getXmlHttpObject() {
+			let xmlHttp = null;
+			try {
+				xmlHttp = new XMLHttpRequest();
+			} catch (e) {
+				try {
+					xmlHttp = new ActiveXObject("Msxml2.XMLHTTP");
+				} catch (e) {
+					try {
+						xmlHttp = new ActiveXObject("Microsoft.XMLHTTP");
+					} catch (e) {
+						return null;
+					}
+				}
+			}
+			return xmlHttp;
+		}
+
+		document.getElementById("btn1").onclick = function () {
+			this.disabled = true;
+			var xmlhttp = getXmlHttpObject();
+			xmlhttp.onreadystatechange = function () {
+				if (this.readyState === 4) document.getElementById("div1").innerHTML = this.responseText;
+			};
+			xmlhttp.open("GET", "https://itest.com.vn/lects/webappdev/ajax/abc.htm", true);
+			xmlhttp.send(null);
+		};
+	</script>
+</body>
+
+</html>

@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+	<meta charset="UTF-8">
+	<title>Web Worker Sepia</title>
+	<style>
+		html {
+			font-size: 18px
+		}
+
+		body {
+			margin: 16px;
+			font-family: system-ui, Segoe UI, Roboto, Arial, sans-serif
+		}
+
+		.row {
+			display: flex;
+			gap: 16px;
+			align-items: center;
+			margin-bottom: 16px;
+			flex-wrap: wrap
+		}
+
+		.col {
+			flex: 1;
+			min-width: 260px
+		}
+
+		img,
+		canvas {
+			max-width: 100%;
+			height: auto;
+			border: 1px solid #ddd;
+			border-radius: 8px
+		}
+
+		label {
+			margin-right: 8px
+		}
+
+		input {
+			font-size: 16px
+		}
+
+		.nodisplay {
+			display: none
+		}
+	</style>
+</head>
+
+<body>
+	<div class="row">
+		<label for="FileUpload1">Chọn tệp ảnh:</label>
+		<input type="file" id="FileUpload1" accept="image/*">
+	</div>
+	<div class="col">
+		<div class="row">
+			<div>Ảnh gốc:</div>
+			<img class="preview nodisplay" alt="">
+		</div>
+		<div class="row">
+			<div>Ảnh qua biến đổi Sepia:</div>
+			<canvas class="target nodisplay"></canvas>
+		</div>
+	</div>
+
+	<script>
+		const input = document.getElementById("FileUpload1")
+		const preview = document.querySelector("img.preview")
+		const canvas = document.querySelector("canvas.target")
+		const ctx = canvas.getContext("2d", { willReadFrequently: true })
+
+		const workerCode = `
+onmessage=e=>{
+  const {buffer,width,height}=e.data
+  const u8=new Uint8ClampedArray(buffer)
+  for(let i=0;i<u8.length;i+=4){
+    const r=u8[i],g=u8[i+1],b=u8[i+2]
+    const sr=r*0.393+g*0.769+b*0.189
+    const sg=r*0.349+g*0.686+b*0.168
+    const sb=r*0.272+g*0.534+b*0.131
+    const k=Math.random()*0.5+0.5
+    u8[i]=k*sr+(1-k)*r
+    u8[i+1]=k*sg+(1-k)*g
+    u8[i+2]=k*sb+(1-k)*b
+  }
+  postMessage({buffer:u8.buffer,width,height},[u8.buffer])
+}
+`
+		const worker = new Worker(URL.createObjectURL(new Blob([workerCode], { type: "application/javascript" })))
+
+		function process(img) {
+			const w = img.naturalWidth || img.width
+			const h = img.naturalHeight || img.height
+			canvas.width = w
+			canvas.height = h
+			ctx.drawImage(img, 0, 0, w, h)
+			const imgData = ctx.getImageData(0, 0, w, h)
+			const pixels = imgData.data
+			worker.postMessage({ buffer: pixels.buffer, width: w, height: h }, [pixels.buffer])
+		}
+
+		worker.onmessage = e => {
+			const { buffer, width, height } = e.data
+			const out = new Uint8ClampedArray(buffer)
+			const outData = new ImageData(out, width, height)
+			ctx.putImageData(outData, 0, 0)
+			canvas.classList.remove("nodisplay")
+		}
+
+		input.onchange = function () {
+			const file = this.files && this.files[0]
+			if (!file) return
+			const url = URL.createObjectURL(file)
+			preview.src = url
+			preview.onload = function () {
+				preview.classList.remove("nodisplay")
+				process(preview)
+				URL.revokeObjectURL(url)
+			}
+		}
+	</script>
+</body>
+
+</html>

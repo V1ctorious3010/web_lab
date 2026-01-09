@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+	<meta charset="UTF-8">
+	<title>Web Worker Sepia (Uploader)</title>
+	<style>
+		html {
+			font-size: 18px
+		}
+
+		body {
+			margin: 16px;
+			font-family: system-ui, Segoe UI, Roboto, Arial, sans-serif
+		}
+
+		.row {
+			display: flex;
+			gap: 16px;
+			align-items: center;
+			margin-bottom: 16px;
+			flex-wrap: wrap
+		}
+
+		.col {
+			flex: 1;
+			min-width: 260px
+		}
+
+		img,
+		canvas {
+			max-width: 100%;
+			height: auto;
+			border: 1px solid #ddd;
+			border-radius: 8px
+		}
+
+		label {
+			margin-right: 8px
+		}
+
+		input {
+			font-size: 16px
+		}
+
+		.nodisplay {
+			display: none
+		}
+	</style>
+</head>
+
+<body>
+	<div class="row">
+		<label for="FileUpload1">Chọn tệp ảnh:</label>
+		<input type="file" id="FileUpload1" accept="image/*">
+	</div>
+	<div class="col">
+		<div class="row">
+			<div>Ảnh gốc:</div>
+			<img class="preview nodisplay" alt="">
+		</div>
+		<div class="row">
+			<div>Ảnh qua biến đổi Sepia:</div>
+			<canvas class="target nodisplay"></canvas>
+		</div>
+	</div>
+
+	<script>
+		const input = document.getElementById("FileUpload1")
+		const preview = document.querySelector("img.preview")
+		const canvas = document.querySelector("canvas.target")
+		const ctx = canvas.getContext("2d", { willReadFrequently: true })
+
+		const worker = new SharedWorker("worker.js");
+		worker.port.start();
+
+		function process(img) {
+			const w = img.naturalWidth || img.width
+			const h = img.naturalHeight || img.height
+			canvas.width = w
+			canvas.height = h
+			ctx.drawImage(img, 0, 0, w, h)
+			const imgData = ctx.getImageData(0, 0, w, h)
+			const pixels = imgData.data
+			worker.port.postMessage({ buffer: pixels.buffer, width: w, height: h }, [pixels.buffer])
+		}
+
+		worker.port.onmessage = e => {
+			const { buffer, width, height } = e.data
+			const out = new Uint8ClampedArray(buffer)
+			const outData = new ImageData(out, width, height)
+			ctx.putImageData(outData, 0, 0)
+			canvas.classList.remove("nodisplay")
+		}
+
+		input.onchange = function () {
+			const file = this.files && this.files[0]
+			if (!file) return
+			const url = URL.createObjectURL(file)
+			preview.src = url
+			preview.onload = function () {
+				preview.classList.remove("nodisplay")
+				process(preview)
+
+			}
+		}
+	</script>
+</body>
+
+</html>

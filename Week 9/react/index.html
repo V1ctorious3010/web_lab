@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+	<meta charset="utf-8" />
+	<title>React</title>
+	<style>
+		.box {
+			border: 1px solid red;
+		}
+
+		.yellow {
+			background-color: yellow;
+		}
+
+		.nodisplay {
+			display: none;
+		}
+	</style>
+</head>
+
+<body>
+	<div id="root"></div>
+
+	<script src="https://unpkg.com/react@18/umd/react.development.js" crossorigin></script>
+	<script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js" crossorigin></script>
+	<script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+
+	<script type="text/babel">
+		class Product extends React.Component {
+			constructor(props) {
+				super(props);
+				this.state = { isBookmarked: this.props.isBookmarked };
+				this.handleClick = this.handleClick.bind(this);
+			}
+			handleClick() {
+				this.setState(prev => ({ isBookmarked: !prev.isBookmarked }));
+			}
+			render() {
+				const cls = this.props.display
+					? (this.state.isBookmarked ? "box yellow" : "box")
+					: "nodisplay";
+				return (
+					<div className={cls}>
+						<h1>{this.props.name}</h1>
+						<p>{this.props.description}</p>
+						<button onClick={this.handleClick}>
+							{this.state.isBookmarked ? "Remove bookmark" : "Set bookmark"}
+						</button>
+					</div>
+				);
+			}
+		}
+
+		class ProductList extends React.Component {
+			render() {
+				const txt = this.props.searchText.toLowerCase();
+				const items = this.props.products.map((p) => {
+					const n = p.name.toLowerCase();
+					const desc = p.description.toLowerCase();
+					const display = (txt === "" || n.indexOf(txt) > -1 || desc.indexOf(txt) > -1);
+					return (
+						<Product
+							key={p.name}
+							name={p.name}
+							description={p.description}
+							isBookmarked={p.isBookmarked}
+							display={display}
+						/>
+					);
+				});
+				return <div>{items}</div>;
+			}
+		}
+
+		class SearchBar extends React.Component {
+			constructor(props) {
+				super(props);
+				this.handleInputTextChanged = this.handleInputTextChanged.bind(this);
+			}
+			handleInputTextChanged(e) {
+				this.props.onSearch(e.target.value);
+			}
+			render() {
+				return (
+					<input
+						type="text"
+						placeholder="Input text to search"
+						onChange={this.handleInputTextChanged}
+					/>
+				);
+			}
+		}
+
+		class SearchableProductList extends React.Component {
+			constructor(props) {
+				super(props);
+				this.state = { searchText: "" };
+				this.doSearch = this.doSearch.bind(this);
+			}
+			doSearch(txt) {
+				this.setState({ searchText: txt });
+			}
+			render() {
+				return (
+					<div>
+						<SearchBar onSearch={this.doSearch} />
+						<ProductList
+							products={this.props.products}
+							searchText={this.state.searchText}
+						/>
+					</div>
+				);
+			}
+		}
+
+		const data = [
+			{ name: "Dell Laptops", description: "Laptops from Dell", isBookmarked: false },
+			{ name: "Dell PCs", description: "PCs from Dell", isBookmarked: true },
+			{ name: "HP Laptops", description: "Laptops from HP", isBookmarked: false }
+		];
+
+		// React 18: createRoot (khuyên dùng)
+		const root = ReactDOM.createRoot(document.getElementById("root"));
+		root.render(<SearchableProductList products={data} />);
+	</script>
+</body>
+
+</html>

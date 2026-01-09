@@ -1,0 +1,49 @@
+html {
+	font-size: 24px;
+}
+
+ul.tree {
+	line-height: 1.4;
+	padding-left: 0;
+	margin-left: 0;
+}
+
+ul.tree li {
+	list-style: none;
+	margin: 2px 0;
+}
+
+ul.tree li a {
+	text-decoration: none;
+}
+
+ul.tree li.has-children {
+	margin-left: 0;
+}
+
+ul.tree li.no-child {
+	margin-left: 16px;
+}
+
+ul.tree ul {
+	margin-left: 0;
+	padding-left: 15px;
+	border-left: 1px dashed #ccc;
+}
+
+.tree img.toggle {
+	width: 16px;
+	height: 16px;
+	vertical-align: middle;
+	cursor: pointer;
+	margin-right: 6px;
+}
+
+.tree a img {
+	vertical-align: middle;
+	margin-right: 6px;
+}
+
+.hidden {
+	display: none;
+}

@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+	<meta charset="UTF-8">
+	<title>Shared Worker Viewer</title>
+	<style>
+		body {
+			margin: 16px;
+			font-family: system-ui, Segoe UI, Roboto, Arial, sans-serif;
+			font-size: 18px;
+		}
+
+		canvas {
+			max-width: 100%;
+			height: auto;
+			border: 1px solid #ddd;
+			border-radius: 8px;
+		}
+	</style>
+</head>
+
+<body>
+	<h2>Ảnh đã xử lý (nhận từ Shared Worker)</h2>
+	<canvas id="viewerCanvas"></canvas>
+
+	<script>
+		const canvas = document.getElementById("viewerCanvas");
+		const ctx = canvas.getContext("2d");
+
+		const worker = new SharedWorker("worker.js");
+
+		worker.port.onmessage = e => {
+			console.log("Trang Viewer đã nhận được ảnh!");
+			const { buffer, width, height } = e.data;
+
+			canvas.width = width;
+			canvas.height = height;
+
+			const out = new Uint8ClampedArray(buffer);
+			const outData = new ImageData(out, width, height);
+			ctx.putImageData(outData, 0, 0);
+		};
+
+		worker.port.start();
+	</script>
+</body>
+
+</html>
